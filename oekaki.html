@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>おえかきBBS - 非公式しまんとホロ部</title>
+<meta name="description" content="四万十市のホロライブ同好会（非公式）。配信を流しながらゆるく過ごす部屋です。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="window">
+  <div class="title-bar">
+    <span><span class="icon" aria-hidden="true"></span>おえかきBBS - 非公式しまんとホロ部</span>
+    <span class="title-bar-controls" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span>
+  </div>
+  <nav class="menu-bar" aria-label="ページ">
+    <a href="index.html">しまんとホロ部</a>
+    <a href="rules.html">おやくそく</a>
+    <a href="oekaki.html" aria-current="page">おえかき</a>
+    <a href="admin.html">管理人</a>
+  </nav>
+  <main class="window-body">
+<h1>おえかきBBS</h1>
+
+<div class="notice">
+  <strong>はじめに読んでください</strong>
+  <ul>
+    <li>書くのはニックネームと絵だけです。メールアドレスやパスワードはいりません。</li>
+    <li>絵は管理人が見てから載せます。すぐには出ません。</li>
+    <li>絵は30日たつと自動で消えます。</li>
+    <li>本名・学校・住所が分かる絵、人の写真や公式の絵をなぞった絵は載せません。</li>
+    <li>そのほかは<a href="rules.html">おやくそく</a>と同じです。</li>
+  </ul>
+</div>
+
+<h2>かく</h2>
+<form id="form">
+  <div class="oekaki">
+    <div class="canvas-wrap"><canvas id="cv" width="400" height="300" aria-label="おえかき帳"></canvas></div>
+    <div class="tools">
+      <fieldset><legend>色　<span id="now" aria-hidden="true"></span></legend><div id="palette"></div></fieldset>
+      <fieldset><legend>太さ</legend><div id="sizes" class="row"></div></fieldset>
+      <div class="row">
+        <button type="button" class="btn small" id="eraser">消しゴム</button>
+        <button type="button" class="btn small" id="undo">もどす</button>
+        <button type="button" class="btn small" id="clear">ぜんぶ消す</button>
+      </div>
+    </div>
+  </div>
+  <p class="row" style="margin-top:12px">
+    <label for="name">ニックネーム</label>
+    <input class="field" id="name" maxlength="20" autocomplete="off">
+    <button type="submit" class="btn" id="send">投稿する</button>
+  </p>
+  <div class="hp" aria-hidden="true"><label>空けておく<input id="website" tabindex="-1" autocomplete="off"></label></div>
+  <p id="msg" role="status"></p>
+</form>
+
+<h2>みんなの絵</h2>
+<div id="list"></div>
+  </main>
+  <div class="status-bar">
+    <p>非公式のファンサークルです</p>
+    <p>公式の画像・ロゴは使っていません</p>
+  </div>
+</div>
+<nav class="taskbar" aria-label="タスクバー">
+  <a href="index.html" class="home">しまんとホロ部</a>
+  <a href="rules.html">おやくそく</a>
+  <a href="oekaki.html" aria-current="page">おえかき</a>
+  <a href="admin.html">管理人</a>
+  <span class="tray">#しまんとホロ部</span>
+</nav>
+<script src="oekaki.js"></script>
+</body>
+</html>
