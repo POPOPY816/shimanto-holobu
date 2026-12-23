@@ -1,7 +1,11 @@
 /**
  * しまんとホロ部 おえかきBBS の保存先（Google Apps Script）
  *
- * - 絵は Google ドライブのフォルダ、一覧はスプレッドシートに置きます。
+ * - スプレッドシートに付けたスクリプトとして動きます（拡張機能 → Apps Script）。
+ * - 一覧はそのスプレッドシート、絵はこのプログラムが作ったドライブのフォルダに置きます。
+ * - 権限は appsscript.json で最小限に絞っています：
+ *   このスプレッドシートだけ／このプログラムが作ったファイルだけ／毎日の自動処理。
+ *   ドライブのほかのファイルやほかのスプレッドシートには触れません。
  * - 載るのは管理人が「承認」にチェックを入れた絵だけです。
  * - 30日たった絵と行は、毎日1回の自動処理で消します。
  * - 投稿者のメールアドレスやIPアドレスは、この仕組みでは受け取れないので記録しません。
@@ -18,16 +22,12 @@ const SHEET_NAME = '投稿';
 // ---- 初めに1回だけ、エディタから実行する ----
 function setup() {
   const props = PropertiesService.getScriptProperties();
-  let ss, folder;
-  if (props.getProperty('SHEET_ID')) {
-    ss = SpreadsheetApp.openById(props.getProperty('SHEET_ID'));
-  } else {
-    ss = SpreadsheetApp.create('しまんとホロ部 おえかきBBS（投稿一覧）');
-    props.setProperty('SHEET_ID', ss.getId());
-  }
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let folder = null;
   if (props.getProperty('FOLDER_ID')) {
-    folder = DriveApp.getFolderById(props.getProperty('FOLDER_ID'));
-  } else {
+    try { folder = DriveApp.getFolderById(props.getProperty('FOLDER_ID')); } catch (e) { folder = null; }
+  }
+  if (!folder) {
     folder = DriveApp.createFolder('しまんとホロ部 おえかきBBS（絵）');
     props.setProperty('FOLDER_ID', folder.getId());
   }
@@ -43,13 +43,11 @@ function setup() {
     .filter(t => t.getHandlerFunction() === 'cleanup')
     .forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('cleanup').timeBased().everyDays(1).atHour(4).create();
-  Logger.log('一覧: ' + ss.getUrl());
-  Logger.log('絵のフォルダ: ' + folder.getUrl());
+  Logger.log('準備ができました。絵のフォルダ: ' + folder.getUrl());
 }
 
 function sheet_() {
-  const id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
-  return SpreadsheetApp.openById(id).getSheetByName(SHEET_NAME);
+  return SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
 }
 function folder_() {
   const id = PropertiesService.getScriptProperties().getProperty('FOLDER_ID');
