@@ -3,7 +3,7 @@
 四万十市のホロライブ同好会（非公式）の看板サイトです。静的HTMLの3ページです。
 
 - `index.html` トップ
-- `rules.html` ネチケット
+- `rules.html` 会則
 - `admin.html` 管理人
 - `style.css` Windows 98 風の見た目（自作。画像・外部フォントなし）
 
