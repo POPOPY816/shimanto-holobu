@@ -8,7 +8,11 @@
  * - 30日たった行は、毎日1回の自動処理で消します。
  * - 投稿者のメールアドレスやIPアドレスは、この仕組みでは受け取れないので記録しません。
  *
- * 置き方は README.md の「おえかきBBS」を見てください。
+ * - 文字のBBS：「設定」シートで開いているときだけ書ける（閉じているときは読むだけ）。
+ *   書き込みは承認なしですぐ載り、30日で消える。電話番号・メール・URLは書けない。
+ *   管理人は「BBS」シートの「非表示」にチェックを入れると1件ずつ消せる。
+ *
+ * 置き方は README.md を見てください。
  */
 
 const KEEP_DAYS = 30;           // 何日で消すか
@@ -33,6 +37,7 @@ function setup() {
   sh.getRange(1, 1, 1, head.length).setValues([head]);
   sh.setFrozenRows(1);
   sh.hideColumns(HEAD.length + 1, CHUNKS);
+  setupBbs_(ss);
   // 毎日1回、古い投稿を消す
   ScriptApp.getProjectTriggers()
     .filter(t => t.getHandlerFunction() === 'cleanup')
@@ -58,7 +63,8 @@ function meta_(sh) {
 }
 
 // ---- 一覧を返す（承認済み・30日以内だけ） ----
-function doGet() {
+function doGet(e) {
+  if (e && e.parameter && e.parameter.mode === 'bbs') return bbsGet_();
   const sh = sheet_();
   const rows = meta_(sh);
   const limit = cutoff_();
@@ -80,6 +86,7 @@ function doPost(e) {
   let data;
   try { data = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'bad' }); }
   if (data.website) return json_({ ok: true }); // 機械による投稿よけ（人には見えない欄）
+  if (data.mode === 'bbs') return bbsPost_(data);
 
   const name = String(data.name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, MAX_NAME);
   const img = String(data.img || '');
@@ -119,5 +126,105 @@ function cleanup() {
   for (let i = rows.length - 1; i >= 0; i--) {
     const d = rows[i][1];
     if (!(d instanceof Date) || d <= limit) sh.deleteRow(i + 2);
+  }
+  cleanupBbs_();
+}
+
+
+// ================= 文字のBBS（開いている日だけ書ける・30日で消える） =================
+const BBS_SHEET = 'BBS';
+const SETTING_SHEET = '設定';
+const BBS_MAX_TEXT = 300;
+const BBS_MAX_PER_HOUR = 200; // 1時間に受け付ける数の上限（いたずらよけ）
+
+function setupBbs_(ss) {
+  let st = ss.getSheetByName(SETTING_SHEET);
+  if (!st) {
+    st = ss.insertSheet(SETTING_SHEET);
+    st.getRange('A1:B1').setValues([['項目', '値']]);
+    st.getRange('A2').setValue('BBSの鍵を開ける（チェックで書き込めるようになる）');
+    st.getRange('B2').insertCheckboxes().setValue(false);
+    st.setColumnWidth(1, 340);
+  }
+  let bb = ss.getSheetByName(BBS_SHEET);
+  if (!bb) {
+    bb = ss.insertSheet(BBS_SHEET);
+    bb.getRange(1, 1, 1, 5).setValues([['番号', '書いた時刻', 'ニックネーム', '本文', '非表示（チェックで消す）']]);
+    bb.setFrozenRows(1);
+    bb.setColumnWidth(4, 420);
+  }
+}
+
+function bbsOpen_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss.getSheetByName(SETTING_SHEET)) setupBbs_(ss);
+  const st = ss.getSheetByName(SETTING_SHEET);
+  return !!st && st.getRange('B2').getValue() === true;
+}
+
+function bbsRows_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss.getSheetByName(BBS_SHEET)) setupBbs_(ss);
+  const bb = ss.getSheetByName(BBS_SHEET);
+  const n = bb.getLastRow() - 1;
+  return { bb: bb, rows: n < 1 ? [] : bb.getRange(2, 1, n, 5).getValues() };
+}
+
+function bbsGet_() {
+  const limit = cutoff_();
+  const posts = bbsRows_().rows
+    .filter(r => r[1] instanceof Date && r[1] > limit && r[4] !== true)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 100)
+    .map(r => ({ no: r[0], name: String(r[2]), text: String(r[3]), date: r[1].toISOString() }));
+  return json_({ ok: true, open: bbsOpen_(), posts: posts });
+}
+
+// 全角の英数字・記号を半角にそろえてから調べる
+function hankaku_(t) {
+  return t.replace(/[０-９Ａ-Ｚａ-ｚ＠．：／－]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/ー/g, '-');
+}
+function forbidden_(t) {
+  const h = hankaku_(t);
+  if (/\d[\d\-\s()]{8,}\d/.test(h)) return true;                                                  // 電話番号っぽい
+  if (/[^\s@]+@[^\s@]+\.[^\s@]+/.test(h)) return true;                                             // メールっぽい
+  if (/(https?:|www\.|[a-z0-9-]+\.(com|jp|net|org|io|me|ly|gg|co|tv|xyz)\b)/i.test(h)) return true; // URLっぽい
+  return false;
+}
+
+function bbsPost_(data) {
+  if (!bbsOpen_()) return json_({ ok: false, error: 'closed' });
+  const name = String(data.name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, MAX_NAME);
+  const text = String(data.text || '').replace(/[\u0000-\u0009\u000b-\u001f<>]/g, '').trim().slice(0, BBS_MAX_TEXT);
+  if (!name || !text) return json_({ ok: false, error: 'empty' });
+  if (forbidden_(name + ' ' + text)) return json_({ ok: false, error: 'contact' });
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const b = bbsRows_();
+    const hour = Date.now() - 60 * 60 * 1000;
+    if (b.rows.filter(r => r[1] instanceof Date && r[1].getTime() > hour).length >= BBS_MAX_PER_HOUR) {
+      return json_({ ok: false, error: 'full' });
+    }
+    const no = b.rows.reduce((m, r) => Math.max(m, Number(r[0]) || 0), 0) + 1;
+    const row = b.bb.getLastRow() + 1;
+    b.bb.getRange(row, 3, 1, 2).setNumberFormat('@');
+    b.bb.getRange(row, 1, 1, 5).setValues([[no, new Date(), name, text, false]]);
+    b.bb.getRange(row, 5).insertCheckboxes();
+    return json_({ ok: true, no: no });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// 30日たった書き込みを消す（cleanup から毎日よばれる）
+function cleanupBbs_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss.getSheetByName(BBS_SHEET)) return;
+  const b = bbsRows_();
+  const limit = cutoff_();
+  for (let i = b.rows.length - 1; i >= 0; i--) {
+    const d = b.rows[i][1];
+    if (!(d instanceof Date) || d <= limit) b.bb.deleteRow(i + 2);
   }
 }

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BBS - 非公式しまんとホロ部</title>
+<meta name="description" content="四万十市のホロライブ同好会（非公式）。ホロライブについて語る会です。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="window">
+  <div class="title-bar">
+    <span><span class="icon" aria-hidden="true"></span>BBS - 非公式しまんとホロ部</span>
+    <span class="title-bar-controls" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span>
+  </div>
+  <nav class="menu-bar" aria-label="ページ">
+    <a href="index.html">しまんとホロ部</a>
+    <a href="rules.html">会則</a>
+    <a href="bbs.html" aria-current="page">BBS</a>
+    <a href="oekaki.html">おえかき</a>
+    <a href="admin.html">管理人</a>
+  </nav>
+  <main class="window-body">
+<h1>BBS</h1>
+<p>会が開いている日だけ書き込めます。会場に来られない人も、ここから話に入れます。</p>
+<p id="lock" class="lock" role="status">読み込み中…</p>
+
+<div class="notice">
+  <strong>ネチケット（書く前に読んでください）</strong>
+  <ol>
+    <li>画面の向こうにも人がいます。顔を合わせて言えないことは書かないでください。</li>
+    <li>書き込む前に一度読み返しましょう。消すことはできません。</li>
+    <li>本名・住所・学校・電話番号・メールアドレス・SNSのIDは書かないでください（自分のものも人のものも）。</li>
+    <li>人の推しの悪口、比べ合いはしません。</li>
+    <li>炎上の話や、ファン同士の対立をあおる話は持ち込みません。</li>
+    <li>荒らしには反応しないでください。相手にせず、管理人にまかせます。</li>
+    <li>宣伝・勧誘・売り買い・URLの書き込みはしません。</li>
+    <li>連続の書き込みや、同じ文の貼り付けはやめましょう。</li>
+    <li>決まりに合わない書き込みは、管理人が消します。</li>
+  </ol>
+  <p>くわしくは<a href="rules.html">会則</a>を見てください。書き込みは30日たつと自動で消えます。</p>
+</div>
+
+<form id="form">
+  <p class="row">
+    <label for="name">ニックネーム</label>
+    <input class="field" id="name" maxlength="20" autocomplete="off">
+  </p>
+  <p><label for="text">本文（300字まで）</label><br>
+    <textarea class="field" id="text" maxlength="300" rows="4"></textarea></p>
+  <p class="row"><button type="submit" class="btn" id="send">書き込む</button></p>
+  <div class="hp" aria-hidden="true"><label>空けておく<input id="website" tabindex="-1" autocomplete="off"></label></div>
+  <p id="msg" role="status"></p>
+</form>
+
+<h2>書き込み</h2>
+<div id="list"></div>
+  </main>
+  <div class="status-bar">
+    <p>非公式のファンサークルです</p>
+    <p>公式の画像・ロゴは使っていません</p>
+  </div>
+</div>
+<nav class="taskbar" aria-label="タスクバー">
+  <a href="index.html" class="home">しまんとホロ部</a>
+  <a href="rules.html">会則</a>
+  <a href="bbs.html" aria-current="page">BBS</a>
+  <a href="oekaki.html">おえかき</a>
+  <a href="admin.html">管理人</a>
+  <span class="tray">#しまんとホロ部</span>
+</nav>
+<script src="config.js"></script>
+<script src="bbs.js"></script>
+</body>
+</html>

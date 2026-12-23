@@ -246,3 +246,14 @@ button.btn { font: inherit; border: 0; cursor: pointer; }
 .post figcaption { font-size: 14px; padding: 0 4px 4px; }
 .post img { display: block; width: 100%; height: auto; background: #fff; }
 .empty { color: #555; }
+
+/* BBS */
+.lock { font-weight: bold; padding: 6px 10px; background: #ffffe1; border: 1px solid #808080; }
+.lock.open { background: #e1ffe1; }
+.notice ol { margin: 6px 0 6px 1.4em; padding: 0; }
+textarea.field { width: 100%; max-width: 520px; font: inherit; box-sizing: border-box; }
+.bbs-post { border-bottom: 1px dashed #808080; padding: 6px 0; }
+.bbs-head { margin: 0; }
+.bbs-name { color: #008000; font-weight: bold; }
+.bbs-date { color: #808080; font-size: 0.9em; }
+.bbs-text { margin: 4px 0 0 1em; overflow-wrap: anywhere; }
