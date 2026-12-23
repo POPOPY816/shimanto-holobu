@@ -1,9 +1,15 @@
-// トップ：おえかきBBSの承認済みの絵からランダムで1枚出す
+// トップ：おえかきBBSの承認済みの絵からランダムで1枚出す／BBSが開いているかを出す
 {
   const box = document.getElementById('random-pic');
   const say = t => { box.innerHTML = ''; const p = document.createElement('p'); p.className = 'empty'; p.textContent = t; box.append(p); };
+  const state = document.getElementById('bbs-state');
+  const showState = open => {
+    state.textContent = open ? 'BBS：🔓 いま開いています。書き込めます。' : 'BBS：🔒 いまは閉まっています。会の日に開きます。';
+    state.classList.toggle('open', open);
+  };
   if (!ENDPOINT) {
     say('まだ絵がありません。');
+    showState(false);
   } else {
     say('読み込んでいます…');
     fetch(ENDPOINT)
@@ -23,5 +29,9 @@
         box.append(fig);
       })
       .catch(() => say('絵を読み込めませんでした。'));
+    fetch(ENDPOINT + '?mode=bbs')
+      .then(r => r.json())
+      .then(r => showState(!!(r && r.open)))
+      .catch(() => { state.textContent = 'BBS：開いているか読み込めませんでした。'; });
   }
 }

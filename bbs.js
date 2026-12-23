@@ -15,7 +15,7 @@
   const setOpen = open => {
     lock.textContent = open ? '🔓 鍵開けました。いま書き込めます。' : '🔒 鍵閉めました。いまは読むだけです。';
     lock.classList.toggle('open', open);
-    form.querySelectorAll('input, textarea, button').forEach(el => { if (el.id !== 'website') el.disabled = !open; });
+    form.hidden = !open;
   };
 
   const load = async () => {
