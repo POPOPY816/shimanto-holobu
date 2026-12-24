@@ -234,9 +234,9 @@ a:visited { color: #551a8b; }
 }
 #cv { display: block; width: 400px; max-width: 100%; height: auto; aspect-ratio: 4 / 3; background: #fff; touch-action: none; cursor: crosshair; }
 .tools { flex: 1; min-width: 240px; font-size: 15px; }
-.tools fieldset { border: 1px solid var(--shadow); box-shadow: 1px 1px var(--light); margin: 0 0 8px; padding: 4px 8px 8px; }
+.tools fieldset { min-width: 0; border: 1px solid var(--shadow); box-shadow: 1px 1px var(--light); margin: 0 0 8px; padding: 4px 8px 8px; }
 .tools legend { padding: 0 4px; }
-#palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(32px, 1fr)); gap: 4px; max-width: 360px; }
+#palette { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; max-width: 240px; }
 .swatch {
   width: 100%; height: 32px; padding: 0; border: 0; cursor: pointer;
   box-shadow: inset -1px -1px var(--light), inset 1px 1px var(--shadow);
