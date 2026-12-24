@@ -31,7 +31,7 @@
       .catch(() => say('絵を読み込めませんでした。'));
     fetch(ENDPOINT + '?mode=bbs')
       .then(r => r.json())
-      .then(r => showState(!!(r && r.open)))
+      .then(r => { if (r && 'open' in r) showState(!!r.open); else state.textContent = 'BBS：準備中です。'; })
       .catch(() => { state.textContent = 'BBS：開いているか読み込めませんでした。'; });
   }
 }

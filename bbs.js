@@ -22,6 +22,8 @@
     if (!ENDPOINT) { setOpen(false); lock.textContent = '見本なので書き込めません。'; list.innerHTML = '<p>まだ書き込みがありません。</p>'; return; }
     try {
       const r = await (await fetch(ENDPOINT + '?mode=bbs')).json();
+      // 保存先のプログラムがまだ文字のBBSに対応していないときは「準備中」と出す
+      if (!('open' in r)) { setOpen(false); lock.textContent = 'BBSは準備中です。'; list.innerHTML = '<p>まだ書き込みがありません。</p>'; return; }
       setOpen(!!r.open);
       list.innerHTML = r.posts.length ? r.posts.map(p =>
         `<div class="bbs-post"><p class="bbs-head"><b>${p.no}</b>　<span class="bbs-name">${esc(p.name)}</span>　<span class="bbs-date">${when(p.date)}</span></p><p class="bbs-text">${esc(p.text).replace(/\n/g, '<br>')}</p></div>`
