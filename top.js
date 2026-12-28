@@ -4,7 +4,7 @@
   const say = t => { box.innerHTML = ''; const p = document.createElement('p'); p.className = 'empty'; p.textContent = t; box.append(p); };
   const state = document.getElementById('bbs-state');
   const showState = open => {
-    state.textContent = open ? 'BBS：🔓 いま開いています。書き込めます。' : 'BBS：🔒 いまは閉まっています。会の日に開きます。';
+    state.textContent = open ? 'チャット：🔓 いま開いています。' : 'チャット：🔒 いまは閉まっています。会の日に開きます。';
     state.classList.toggle('open', open);
   };
   if (!ENDPOINT) {
@@ -31,7 +31,7 @@
       .catch(() => say('絵を読み込めませんでした。'));
     fetch(ENDPOINT + '?mode=bbs')
       .then(r => r.json())
-      .then(r => { if (r && 'open' in r) showState(!!r.open); else state.textContent = 'BBS：準備中です。'; })
-      .catch(() => { state.textContent = 'BBS：開いているか読み込めませんでした。'; });
+      .then(r => { if (r && 'open' in r) showState(!!r.open); else state.textContent = 'チャット：準備中です。'; })
+      .catch(() => { state.textContent = 'チャット：開いているか読み込めませんでした。'; });
   }
 }

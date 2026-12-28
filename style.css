@@ -275,3 +275,12 @@ textarea.field { width: 100%; max-width: 520px; font: inherit; box-sizing: borde
 .lock { margin: 8px 0 12px; }
 form[hidden] { display: none; }
 textarea.field { min-height: 6em; }
+
+/* チャット */
+.chat-form { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 12px 0 0; }
+.chat-form .chat-name { width: 9em; }
+.chat-form .chat-text { flex: 1; min-width: 12em; width: auto; }
+.chat-log { background: #fff; border: 1px solid var(--shadow); box-shadow: inset 1px 1px var(--shadow); padding: 6px 10px; min-height: 8em; max-height: 60vh; overflow-y: auto; font-size: 15px; line-height: 1.6; }
+.chat-line { margin: 0; padding: 3px 0; border-bottom: 1px dotted #c0c0c0; overflow-wrap: anywhere; }
+.chat-who { color: #008000; font-weight: bold; }
+.chat-time { color: #808080; font-size: 0.85em; }
